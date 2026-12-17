@@ -1,0 +1,92 @@
+# HorseMaster 設定ファイル
+# 設計書 §8 準拠
+
+# 管理対象のエンティティ種別。第1弾はウマのみ
+# 将来: DONKEY, MULE, ZOMBIE_HORSE, SKELETON_HORSE
+target-types: [HORSE]
+
+level:
+  max: 30
+  xp-base: 100.0                 # required = xp-base * level^xp-exponent
+  xp-exponent: 1.5
+  xp-per-block: 0.5
+  xp-per-golden-apple: 150.0
+
+# 個体値のロール範囲（base=Lv1時の能力値 / gain=1レベルあたりの上昇量）
+iv:
+  health:  { base-min: 15.0,   base-max: 30.0,   gain-min: 0.1,   gain-max: 0.6 }
+  speed:   { base-min: 0.1125, base-max: 0.3375, gain-min: 0.001, gain-max: 0.005 }
+  jump:    { base-min: 0.4,    base-max: 1.0,    gain-min: 0.003, gain-max: 0.012 }
+  stamina: { base-min: 80.0,   base-max: 120.0,  gain-min: 1.0,   gain-max: 4.0 }
+
+# 絶対上限（レベルアップ時にクランプ）
+caps:
+  health: 60.0
+  speed: 0.5                     # 成長上限。レベルアップと静止速度に効く
+  jump: 1.6
+  stamina: 250.0
+  # 騎乗中の毎tick計算の最終クランプ。ダッシュぶんの上乗せを許すため成長上限より大きくする
+  max-speed-absolute: 0.7
+
+breeding:
+  iv-spread: 0.15
+  personality-father: 0.45
+  personality-mother: 0.45       # 残りがランダム
+
+dash:
+  gauge-max: 5                   # 内部は ×20 の 0..100
+  regen-seconds-per-unit: 4.0
+  idle-regen-multiplier: 2.5
+  speed-bonus: 0.40
+  duration-ticks: 50             # 2.5秒
+  fade-ticks: 10
+  stamina-cost: 15.0
+
+stamina:
+  run-threshold: 0.15            # 1tickあたりの水平移動量。これ以上で「走行中」扱い
+  run-drain-per-second: 0.1
+  idle-regen-per-second: 1.0
+  walk-regen-per-second: 0.5
+  carrot-restore: 30.0
+  exhaust-speed-multiplier: 0.7
+  exhaust-recover-threshold: 20.0
+
+# 馬のスポーンエッグ化。個体値・レベル・性格・スタミナに加えて
+# 毛色・鞍・馬鎧・チェストの中身・名前・なつき度まで、そのままエッグへ移る
+egg:
+  enabled: true
+  trigger-item: LEAD             # このアイテムを手に持って馬を右クリックすると発動
+  require-sneak: true            # false にすると通常のリード繋ぎができなくなる
+  consume-trigger: true          # 起点アイテムを1個消費する（クリエイティブは消費しない）
+  require-owner: true            # 飼い主本人のみ。horsemaster.egg.bypass で無視できる
+  show-lore: true                # 能力とランクを説明文に表示する
+
+# 町（Towny）の中にいる馬への騎乗制限。Towny が入っていない台では何もしない
+# 判定は「馬がいる位置の町」。その町の町民だけが乗れる。荒野の馬は制限しない
+# 止めるのは乗る瞬間だけで、乗ったまま町に入った人は降ろさない
+# 対象は target-types とは別で、ウマ・ロバ・ラバ・スケルトンホース・ゾンビホース・ラクダ
+town-ride:
+  enabled: true
+  include-llama: false           # ラマ・行商人のラマも対象にするか
+  allow-owner: true              # 馬の飼い主本人は町民でなくても乗れる
+  allow-nation: false            # 同じ国の町民も乗れる
+  bypass-permission: true        # op / horsemaster.townride.bypass を素通しする
+  message: "この町の馬には町民しか乗れません。"   # 空にすると表示しない
+  message-cooldown-seconds: 3    # 同じ人へのメッセージの最短間隔
+
+acceleration:
+  start-factor: 0.6
+  ramp-ticks: 30
+  move-threshold: 0.05           # 1tickあたりの水平移動量。これ以上で「移動中」扱い
+
+# 性格8種。種類の追加・削除は不可。補正値のみ変更できる
+# 未指定のキーは既定値(=補正なし)が使われる
+personalities:
+  WILD:        { dash-speed: 1.2, max-speed: 1.05, gauge-regen: 0.8, stamina-cost: 1.15, iv-bias: { speed: 0.3, stamina: -0.2 } }
+  CALM:        { gauge-regen: 1.25, stamina-cost: 0.85, dash-speed: 0.9, iv-bias: { stamina: 0.3, speed: -0.2 } }
+  NIMBLE:      { jump: 1.2, accel: 1.1, health: 0.9, iv-bias: { jump: 0.3, health: -0.3 } }
+  STRONG:      { health: 1.2, knockback-resist: 0.5, accel: 0.9, iv-bias: { health: 0.3, speed: -0.2 } }
+  COMPETITIVE: { dash-duration: 1.2, gauge-max-penalty: 1, iv-bias: { speed: 0.2 } }
+  DILIGENT:    { xp-all: 1.2, xp-move: 0.9, iv-bias: {} }
+  GLUTTON:     { xp-feed: 1.5, xp-move: 0.8, iv-bias: { stamina: 0.2 } }
+  PATIENT:     { stamina-cost: 0.8, dash-fade: 2.0, jump: 0.9, iv-bias: { stamina: 0.3, jump: -0.2 } }

@@ -1,0 +1,24 @@
+# ビルド成果物
+out/
+dist/
+build/
+target/
+*.class
+*.jar
+
+# ビルド用に置く paper-api（各自の環境で用意する）
+libs/
+
+# コンパイル時だけ使う Towny の jar
+compile-libs/
+
+# IDE / OS
+.idea/
+.vscode/
+*.iml
+Thumbs.db
+desktop.ini
+
+# ローカル環境固有・秘匿情報
+.env
+*.rcon-pass

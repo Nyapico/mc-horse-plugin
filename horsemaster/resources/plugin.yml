@@ -1,0 +1,36 @@
+name: HorseMaster
+version: 1.4.0
+api-version: '1.21'
+main: com.syatiku.horsemaster.HorseMasterPlugin
+description: 馬に個体値・レベル・性格・ダッシュ・スタミナを導入する育成プラグイン
+authors: [Nyapico_]
+# Towny は任意。入っている台だけ「町の馬に町民以外が乗れない」制限が効く
+softdepend: [Towny]
+
+commands:
+  horse:
+    description: HorseMaster の馬情報表示・管理コマンド
+    usage: |
+      /horse info - 騎乗中/注視中の馬の情報を表示
+      /horse debug - 個体値の生値を含む全情報（OP）
+      /horse set <level|xp|stat.X|personality> <値> - 書き換え（OP）
+      /horse reroll - 個体値・性格の振り直し（OP、2回実行で確定）
+      /horse fertile - ハサミでの繁殖不可を解除（OP）
+    permission: horsemaster.info
+
+permissions:
+  horsemaster.info:
+    description: /horse info の使用
+    default: true
+  horsemaster.admin:
+    description: /horse debug|set|reroll の使用
+    default: op
+  horsemaster.egg:
+    description: 馬のスポーンエッグ化
+    default: true
+  horsemaster.egg.bypass:
+    description: 飼い主でない馬もスポーンエッグ化できる
+    default: op
+  horsemaster.townride.bypass:
+    description: 町の中の馬に、その町の町民でなくても乗れる
+    default: op
